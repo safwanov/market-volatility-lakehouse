@@ -1,5 +1,6 @@
 # Market Volatility Lakehouse
-Live walkthrough: https://safwanov.github.io/market-volatility-lakehouse/
+
+Live walkthrough: **[safwanov.github.io/market-volatility-lakehouse](https://safwanov.github.io/market-volatility-lakehouse/)**
 
 > A production-inspired **data engineering pipeline** that ingests market data, models it through a medallion architecture, validates it with quality gates, and serves volatility forecasts and portfolio weights, orchestrated by Airflow.
 
@@ -78,4 +79,12 @@ Naive baselines predict that future volatility equals the current 5-day or 21-da
 
 ## Author
 
-**safwanov**, Data Engineering and ML.
+**Safwan El Habnouni** (safwanov), data engineering and machine learning.
+
+- Portfolio: [safwanelhabnouni.com](https://safwanelhabnouni.com)
+- LinkedIn: [safwan-el-habnouni](https://www.linkedin.com/in/safwan-el-habnouni-1a015243a/)
+- GitHub: [safwanov](https://github.com/safwanov)
+
+## Licence
+
+MIT, see the [LICENSE](LICENSE) file.
