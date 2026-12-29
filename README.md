@@ -1,10 +1,24 @@
 # Market Volatility Lakehouse
 
-Live walkthrough: **[safwanov.github.io/market-volatility-lakehouse](https://safwanov.github.io/market-volatility-lakehouse/)**
+[![Licence : MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11-blue.svg)
+![DuckDB](https://img.shields.io/badge/DuckDB-SQL-black.svg)
+![Airflow](https://img.shields.io/badge/Airflow-orchestration-red.svg)
 
-> A production-inspired **data engineering pipeline** that ingests market data, models it through a medallion architecture, validates it with quality gates, and serves volatility forecasts and portfolio weights, orchestrated by Airflow.
+A production-inspired **data engineering pipeline**: it ingests market data, models it through a medallion architecture (Bronze, Silver, Gold), validates it with SQL quality gates, and serves volatility forecasts and portfolio weights, orchestrated by Airflow.
 
 Engineering sequel to my final year project, where the same use case lived in a single notebook. Here the focus is the **platform around the model**.
+
+**Live walkthrough, stage by stage, with the real code: [safwanov.github.io/market-volatility-lakehouse](https://safwanov.github.io/market-volatility-lakehouse/)** · [Portfolio page](https://safwanelhabnouni.com/project.html?id=lakehouse-volatilite)
+
+## What this project demonstrates
+
+- **Layered storage with a clear contract per layer.** Raw data lands untouched, then gets typed, cleaned and deduplicated in SQL, then turned into model-ready features. Each layer is rebuildable from the one before it.
+- **Transformations in SQL, not in Python.** The typing, the deduplication and the window functions live in DuckDB SQL files: declarative, versionable and testable.
+- **A quality gate that can stop the run.** Five assertions run before the model. If one fails, the pipeline halts, so bad data never reaches the forecast.
+- **Idempotence by design.** One Parquet file per run date, and deduplication at the Silver layer, so replaying a day never duplicates anything.
+- **No look-ahead.** The evaluation split is chronological, with a gap matching the forecast horizon.
+- **Models compared against naive baselines**, so a model only counts as useful if it beats doing nothing.
 
 ## Architecture
 
@@ -36,6 +50,7 @@ make install
 make run          # ingest -> transform -> quality -> serve  (writes data/serving.json)
 make up           # Airflow UI on http://localhost:8080
 ```
+
 ## Results
 
 Sample output of `make run` on 14 Oct 2026 (`data/serving.json`). Test set is the last 20% of history, chronological split with a 5-day gap. Forecasts and weights change with each run because they use the latest market data.
@@ -57,9 +72,10 @@ Naive baselines predict that future volatility equals the current 5-day or 21-da
 | SPY | 13.6% | 75.9% |
 
 **Takeaways**
+
 - All models beat both naive baselines on both tickers. The ensemble cuts error by 8.8% (TSLA) and 18.0% (SPY) versus the best naive baseline.
 - Ridge is the best model on both tickers. Random Forest adds no value on these features, and the ensemble is slightly worse than Ridge alone.
-- Limitations: single chronological split (no walk-forward validation or significance test), and SPY error is still large relative to its volatility level.
+- Limitations: single chronological split, no walk-forward validation or significance test, and SPY error is still large relative to its volatility level.
 
 ## Design decisions
 
@@ -75,7 +91,7 @@ Naive baselines predict that future volatility equals the current 5-day or 21-da
 - [ ] Incremental loads instead of full refresh
 - [ ] Dashboard on top of `serving.json`
 - [ ] Data lineage and run metadata table
-- [X] Naive persistence baseline to benchmark the models
+- [x] Naive persistence baseline to benchmark the models
 
 ## Author
 
